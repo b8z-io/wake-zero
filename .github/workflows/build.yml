@@ -57,12 +57,15 @@ jobs:
           mkdir -p dist/wake-zero
           cp wake package/* dist/wake-zero/
           tar -czf dist/wake-zero.tar.gz -C dist/wake-zero .
+          package/build-deb.sh wake dist
           echo "Built from ${GITHUB_SHA::7}. Install on the device: see the README." > dist/NOTES.md
 
       - uses: actions/upload-artifact@v7
         with:
           name: wake-zero
-          path: dist/wake-zero.tar.gz
+          path: |
+            dist/wake-zero.tar.gz
+            dist/*.deb
 
       - name: Publish the latest release
         if: github.ref == 'refs/heads/main'
@@ -70,5 +73,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --yes --cleanup-tag 2>/dev/null || true
-          gh release create latest dist/wake-zero.tar.gz --target "$GITHUB_SHA" \
+          gh release create latest dist/wake-zero.tar.gz dist/*.deb --target "$GITHUB_SHA" \
             --title "Wake Zero (latest build)" --notes-file dist/NOTES.md

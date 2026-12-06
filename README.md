@@ -132,3 +132,6 @@ Wake Zero is free and open. If it made you smile, you can
 [buy me a coffee](https://buymeacoffee.com/batesyboy) or [sponsor me on GitHub](https://github.com/sponsors/b8z-io).
 More of what I make: [socials.batesyboy.com](https://socials.batesyboy.com).
 
+## Licence
+
+MIT. See [LICENSE](LICENSE).
