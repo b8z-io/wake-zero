@@ -8,12 +8,25 @@ APP=/usr/share/APPLaunch
 
 # Libraries: OpenGL ES through Mesa (VideoCore IV), and rpicam-vid for the camera.
 need=""
-for p in libegl1 libgles2 libgbm1 libegl-mesa0 libgomp1 rpicam-apps-lite; do
+for p in libegl1 libgles2 libgbm1 libegl-mesa0 libgomp1; do
   dpkg -s "$p" >/dev/null 2>&1 || need="$need $p"
 done
+updated=""
 if [ -n "$need" ]; then
   echo "installing:$need"
-  apt-get update -q && apt-get install -y -q --no-install-recommends $need
+  apt-get update -q && updated=1 && apt-get install -y -q --no-install-recommends $need
+fi
+# rpicam-vid comes in different packages on different images (rpicam-apps-lite on the stock CardputerZero image,
+# rpicam-apps-core on newer ones): use whichever this one has.
+if ! command -v rpicam-vid >/dev/null 2>&1; then
+  [ -n "$updated" ] || apt-get update -q
+  for p in rpicam-apps-lite rpicam-apps-core rpicam-apps; do
+    if [ -n "$(apt-cache policy "$p" 2>/dev/null | awk '/Candidate:/ && $2 != "(none)"')" ]; then
+      echo "installing: $p (for the camera)"
+      apt-get install -y -q --no-install-recommends "$p" && break
+    fi
+  done
+  command -v rpicam-vid >/dev/null 2>&1 || echo "warning: no rpicam-vid found, so Wake will run without the camera"
 fi
 
 install -D -m 755 wake "$APP/bin/wake"
