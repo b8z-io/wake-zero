@@ -20,7 +20,7 @@
     "license": "MIT",
     "source_repo": "https://github.com/b8z-io/wake-zero",
     "author": { "github": "b8z-io", "display_name": "Andy Bates" },
-    "share_code": "WAKE",
+    "share_code": "WAKZ",
     "permissions": {
       "camera": true,
       "microphone": false,
